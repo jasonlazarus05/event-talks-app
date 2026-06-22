@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Explore, filter, and share the latest BigQuery release notes. Easily select updates and tweet about them with our interactive dashboard.">
+    <title>BigQuery Release Pulse - Track & Share Updates</title>
+    <!-- Google Fonts: Outfit (headings) and Inter (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main Style -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sticky Premium Header -->
+        <header class="main-header" id="app-header">
+            <div class="header-logo-container">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="url(#logo-grad-1)"/>
+                        <path d="M2 17L12 22L22 17M2 12L12 17L22 12" stroke="url(#logo-grad-2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <defs>
+                            <linearGradient id="logo-grad-1" x1="2" y1="2" x2="22" y2="12" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#00f2fe"/>
+                                <stop offset="1" stop-color="#4facfe"/>
+                            </linearGradient>
+                            <linearGradient id="logo-grad-2" x1="2" y1="12" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#4facfe"/>
+                                <stop offset="1" stop-color="#00f2fe"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>BigQuery Release Pulse</h1>
+                    <p class="subtitle">Stay ahead with the latest GCP data warehouse updates</p>
+                </div>
+            </div>
+
+            <!-- Feed Status & Actions -->
+            <div class="header-actions">
+                <div class="status-indicator">
+                    <span class="status-dot green" id="status-dot"></span>
+                    <span id="status-text" class="status-msg">Loading feed...</span>
+                </div>
+                <button id="refresh-btn" class="refresh-button btn-primary" title="Refresh Release Notes" aria-label="Refresh Feed">
+                    <svg class="icon-refresh" id="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                    </svg>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Dashboard View -->
+        <main class="dashboard-layout">
+            <!-- Left Panel: Feed list & search/filters -->
+            <section class="feed-panel" aria-label="Release Feed">
+                <div class="search-filter-box">
+                    <!-- Search Input -->
+                    <div class="search-wrapper">
+                        <svg class="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <input type="text" id="search-input" placeholder="Search updates (e.g. Gemini, UDFs, CDC)..." aria-label="Search updates">
+                    </div>
+
+                    <!-- Category Filters -->
+                    <div class="filters-container" id="filters-container" role="group" aria-label="Filter updates by category">
+                        <button class="filter-chip active" id="filter-all" data-type="all">All</button>
+                        <button class="filter-chip" id="filter-feature" data-type="feature">Features</button>
+                        <button class="filter-chip" id="filter-announcement" data-type="announcement">Announcements</button>
+                        <button class="filter-chip" id="filter-change" data-type="change">Changes</button>
+                        <button class="filter-chip" id="filter-issue" data-type="issue">Issues</button>
+                        <button class="filter-chip" id="filter-breaking" data-type="breaking">Breaking</button>
+                    </div>
+                </div>
+
+                <!-- Feed Updates Timeline Container -->
+                <div class="updates-timeline" id="updates-list">
+                    <!-- Cards will be dynamically injected here -->
+                    <div class="feed-loader">
+                        <div class="spinner-dual"></div>
+                        <p>Fetching BigQuery release notes...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Preview and Tweet Sharing Center -->
+            <section class="sharing-panel" id="detail-panel" aria-label="Share Center">
+                <!-- Blank State (shown when no update is selected) -->
+                <div class="blank-state" id="detail-blank">
+                    <div class="blank-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                            <line x1="8" y1="21" x2="16" y2="21"/>
+                            <line x1="12" y1="17" x2="12" y2="21"/>
+                        </svg>
+                    </div>
+                    <h2>No Update Selected</h2>
+                    <p>Select a release update from the list on the left to read its details, copy its text, and publish a pre-configured Tweet instantly.</p>
+                </div>
+
+                <!-- Active Details Panel -->
+                <div class="active-detail-content hidden" id="detail-active">
+                    <div class="detail-header">
+                        <button id="detail-back-btn" class="btn-back mobile-only" aria-label="Go back to list">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="icon-back">
+                                <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+                            </svg>
+                            <span>Back</span>
+                        </button>
+                        <div class="detail-meta">
+                            <span class="badge" id="detail-badge">Feature</span>
+                            <span class="detail-date" id="detail-date">June 17, 2026</span>
+                        </div>
+                        <a href="#" target="_blank" id="detail-link" class="external-link" title="Open official GCP documentation">
+                            <span>Official Docs</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/>
+                            </svg>
+                        </a>
+                    </div>
+
+                    <!-- Rendered HTML Release Content -->
+                    <div class="detail-body-container">
+                        <h3 class="detail-title" id="detail-title-display">Release Update</h3>
+                        <div class="detail-html" id="detail-html-content">
+                            <!-- Injected HTML goes here -->
+                        </div>
+                    </div>
+
+                    <!-- Tweet Composer Widget -->
+                    <div class="tweet-composer-card">
+                        <div class="composer-header">
+                            <div class="composer-title-wrapper">
+                                <svg class="twitter-icon" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                                </svg>
+                                <h4>Compose Post (X / Twitter)</h4>
+                            </div>
+                            <button id="tweet-reset-btn" class="btn-text" title="Reset to auto-generated draft text">Reset Draft</button>
+                        </div>
+                        
+                        <div class="textarea-wrapper">
+                            <textarea id="tweet-text" rows="5" placeholder="Share your thoughts about this update..." aria-label="Tweet message composer"></textarea>
+                            <!-- Character Count and Actions -->
+                            <div class="composer-meta">
+                                <span class="char-counter" id="char-count">0 / 280</span>
+                            </div>
+                        </div>
+
+                        <div class="composer-actions">
+                            <button id="copy-btn" class="btn-secondary" title="Copy tweet content to clipboard" aria-label="Copy Tweet text">
+                                <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                </svg>
+                                <span>Copy Text</span>
+                            </button>
+                            <button id="tweet-btn" class="btn-primary tweet-publish-btn" title="Open Tweet composer in a new window" aria-label="Tweet updates">
+                                <svg class="icon-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                                </svg>
+                                <span>Post on X</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification Toast for Feedback -->
+    <div id="toast-notification" class="toast hidden" aria-live="polite">
+        <span id="toast-message">Copied to clipboard!</span>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
